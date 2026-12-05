@@ -23,6 +23,22 @@ export type {
   GlossConfig,
   GlossOption,
 } from './FileCityLogo';
+export { FileCityBotAvatar } from './FileCityBotAvatar';
+export type { FileCityBotAvatarProps } from './FileCityBotAvatar';
+export { computeBotAvatarLayout, botAvatarColor, BOT_AVATAR_COLORS } from './botAvatarLayout';
+export type {
+  BotAvatarVariant,
+  BotExpression,
+  BotLook,
+  BotAvatarShape,
+  BotAvatarLayoutOptions,
+  BotAvatarCell,
+  BotAvatarEye,
+  BotAvatarBrow,
+  BotBrows,
+  BotAvatarMouthFile,
+  BotAvatarLayout,
+} from './botAvatarLayout';
 export { FileCityLogoAnimated } from './FileCityLogoAnimated';
 export type { FileCityLogoAnimatedProps } from './FileCityLogoAnimated';
 export { TELEMETRY_PRESETS } from './presets';
