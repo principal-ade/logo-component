@@ -48,7 +48,8 @@ export interface FileCityLogoAnimatedProps extends FileCityLogoProps {
    * - `'wake'`: the build plays as usual; then, in place of the sheen, the
    *   P's files slide into a face that smiles, blinks and winks, and slide
    *   back.
-   * Only applies to the plain centred `mark="P"`. Default `'none'`.
+   * Only applies to the plain centred `mark="P"` (at any `margin`). Default
+   * `'none'`.
    */
   face?: 'none' | 'watch' | 'wake';
 }
@@ -236,17 +237,30 @@ export const FileCityLogoAnimated: React.FC<FileCityLogoAnimatedProps> = (props)
     const side = Math.max(...cells.map((cell) => cell.c)) + 1;
     const minC = Math.min(...letters.map((cell) => cell.c));
     const minR = Math.min(...letters.map((cell) => cell.r));
-    if (side !== 7 || minC !== 2 || minR !== 1 || letters.length !== 10) return null;
+    // The face is authored with the P at column 2, row 1 (the 7×7 logo).
+    // Shift it to wherever the P actually sits — e.g. the edge-to-edge 5×5
+    // `margin={0}` mark — and bail if it wouldn't fit on the grid.
+    const dc = minC - 2;
+    const dr = minR - 1;
+    const fits = [...FACE_MOVES.map((m) => m.face), ...SMILE_CORNERS].every(
+      ([c, r]) => c + dc >= 0 && c + dc < side && r + dr >= 0 && r + dr < side,
+    );
+    const isPlainP = FACE_MOVES.every((m) =>
+      letters.some((l) => l.c === m.home[0] + dc && l.r === m.home[1] + dr),
+    );
+    if (letters.length !== 10 || !fits || !isPlainP) return null;
     const a = cells[0];
     const b = cells.find((cell) => cell.c !== a.c)!;
     const pitch = (b.x - a.x) / (b.c - a.c);
     const at = (c: number, r: number) => ({
-      x: a.x + (c - a.c) * pitch,
-      y: a.y + (r - a.r) * pitch,
+      x: a.x + (c + dc - a.c) * pitch,
+      y: a.y + (r + dr - a.r) * pitch,
     });
     const primary = props.primary ?? props.theme?.colors.primary ?? '#22d3ee';
     const tiles = FACE_MOVES.map((move, i) => {
-      const cell = letters.find((l) => l.c === move.home[0] && l.r === move.home[1])!;
+      const cell = letters.find(
+        (l) => l.c === move.home[0] + dc && l.r === move.home[1] + dr,
+      )!;
       return {
         key: `face-${i}`,
         part: move.part,
@@ -344,7 +358,8 @@ export const FileCityLogoAnimated: React.FC<FileCityLogoAnimatedProps> = (props)
       if (watch && faceGeo && mi === 0) {
         const c = group.reduce((sum, i) => sum + cells[i].c, 0) / group.length;
         const r = group.reduce((sum, i) => sum + cells[i].r, 0) / group.length;
-        setLook([c < 2.6 ? -1 : c > 3.4 ? 1 : 0, r < 2.4 ? -1 : r > 3.6 ? 1 : 0]);
+        const mid = (Math.max(...cells.map((cell) => cell.c)) + 0) / 2;
+        setLook([c < mid - 0.4 ? -1 : c > mid + 0.4 ? 1 : 0, r < mid - 0.6 ? -1 : r > mid + 0.6 ? 1 : 0]);
       }
       setProgress((prev) => {
         const next = prev.slice();

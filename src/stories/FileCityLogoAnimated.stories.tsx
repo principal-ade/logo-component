@@ -422,3 +422,48 @@ export const FaceOptions: Story = {
   args: { theme: defaultTheme },
   render: () => <FaceSwitcher />,
 };
+
+/**
+ * The face modes on the compact edge-to-edge mark (`margin={0}`, a 5×5 grid)
+ * at nav-bar size — the way the dev-feed home page uses the logo.
+ */
+export const FaceAtNavSize: Story = {
+  args: { theme: defaultTheme },
+  render: () => {
+    const Demo = () => {
+      const [key, setKey] = useState(0);
+      return (
+        <div style={{ textAlign: "center" }}>
+          <div style={{ display: "flex", gap: 40, justifyContent: "center", alignItems: "flex-end" }}>
+            {(["watch", "wake"] as const).flatMap((face) =>
+              [36, 96].map((size) => (
+                <div key={`${face}-${size}`}>
+                  <FileCityLogoAnimated
+                    width={size}
+                    height={size}
+                    mark="P"
+                    margin={0}
+                    primary="#2dd4bf"
+                    color="#8b9bb4"
+                    background="#0b1424"
+                    face={face}
+                    cellMs={60}
+                    pauseMs={260}
+                    playKey={key}
+                  />
+                  <div style={{ marginTop: 10, fontSize: 12, color: defaultTheme.colors.textSecondary, fontFamily: "system-ui, sans-serif" }}>
+                    {face} · {size}px
+                  </div>
+                </div>
+              )),
+            )}
+          </div>
+          <button onClick={() => setKey((k) => k + 1)} style={replayButton}>
+            Replay
+          </button>
+        </div>
+      );
+    };
+    return <Demo />;
+  },
+};
