@@ -244,3 +244,181 @@ export const Pacing: Story = {
     );
   },
 };
+
+const replayButton: React.CSSProperties = {
+  marginTop: 20,
+  padding: "8px 18px",
+  borderRadius: 6,
+  border: `1px solid ${defaultTheme.colors.primary}`,
+  background: defaultTheme.colors.backgroundSecondary,
+  color: defaultTheme.colors.text,
+  cursor: "pointer",
+  fontSize: 13,
+};
+
+const FaceDemo: React.FC<{
+  modes: Array<{ face: "none" | "watch" | "wake"; label: string; fast?: boolean }>;
+}> = ({ modes }) => {
+  const [key, setKey] = useState(0);
+  return (
+    <div style={{ textAlign: "center" }}>
+      <div style={{ display: "flex", gap: 36, justifyContent: "center" }}>
+        {modes.map(({ face, label, fast }) => (
+          <div key={label}>
+            <FileCityLogoAnimated
+              theme={defaultTheme}
+              mark="P"
+              width={220}
+              height={220}
+              face={face}
+              playKey={key}
+              {...(fast ? { cellMs: 60, pauseMs: 260 } : {})}
+            />
+            <div style={{ marginTop: 10, fontSize: 12, color: defaultTheme.colors.textSecondary, fontFamily: "system-ui, sans-serif" }}>
+              {label}
+            </div>
+          </div>
+        ))}
+      </div>
+      <button onClick={() => setKey((k) => k + 1)} style={replayButton}>
+        Replay
+      </button>
+    </div>
+  );
+};
+
+/**
+ * Option 1 — a pair of eyes is there from the start and watches the logo
+ * being built: they follow each group of files, blink between groups, and
+ * when the P is complete their files slide into the P.
+ */
+export const FaceWatchesTheBuild: Story = {
+  args: { theme: defaultTheme },
+  render: () => <FaceDemo modes={[{ face: "watch", label: "watch" }]} />,
+};
+
+/**
+ * Option 2 — the build plays as usual; then, in place of the sheen, the P's
+ * files slide into a face that smiles, blinks and winks, and slide back. The build is
+ * sped up here so the ending comes round quickly.
+ */
+export const LogoWakesUp: Story = {
+  args: { theme: defaultTheme },
+  render: () => <FaceDemo modes={[{ face: "wake", label: "wake (fast build)", fast: true }]} />,
+};
+
+type FaceChoice = "none" | "watch" | "wake" | "all";
+
+const FACE_CHOICES: Array<{ value: FaceChoice; label: string }> = [
+  { value: "none", label: "Original" },
+  { value: "watch", label: "1 · Watch" },
+  { value: "wake", label: "2 · Wake" },
+  { value: "all", label: "All three" },
+];
+
+const FaceSwitcher: React.FC = () => {
+  const [choice, setChoice] = useState<FaceChoice>("watch");
+  const [fast, setFast] = useState(false);
+  const [key, setKey] = useState(0);
+  const shown = FACE_CHOICES.filter((c) => c.value !== "all" && (choice === "all" || c.value === choice));
+  const pill = (active: boolean): React.CSSProperties => ({
+    padding: "7px 14px",
+    border: "none",
+    borderRadius: 6,
+    background: active ? defaultTheme.colors.primary : "transparent",
+    color: active ? "#ffffff" : defaultTheme.colors.textSecondary,
+    cursor: "pointer",
+    fontSize: 13,
+    fontWeight: active ? 600 : 400,
+    fontFamily: "system-ui, sans-serif",
+  });
+  return (
+    <div style={{ textAlign: "center" }}>
+      <div
+        role="tablist"
+        style={{
+          display: "inline-flex",
+          gap: 2,
+          padding: 3,
+          marginBottom: 24,
+          borderRadius: 8,
+          background: defaultTheme.colors.backgroundSecondary,
+          border: `1px solid ${defaultTheme.colors.border}`,
+        }}
+      >
+        {FACE_CHOICES.map((c) => (
+          <button
+            key={c.value}
+            role="tab"
+            aria-selected={choice === c.value}
+            style={pill(choice === c.value)}
+            onClick={() => {
+              setChoice(c.value);
+              setKey((k) => k + 1);
+            }}
+          >
+            {c.label}
+          </button>
+        ))}
+      </div>
+      <div style={{ display: "flex", gap: 36, justifyContent: "center", minHeight: 250 }}>
+        {shown.map((c) => (
+          <div key={c.value}>
+            <FileCityLogoAnimated
+              theme={defaultTheme}
+              mark="P"
+              width={220}
+              height={220}
+              face={c.value as "none" | "watch" | "wake"}
+              playKey={`${key}-${fast}`}
+              {...(fast ? { cellMs: 60, pauseMs: 260 } : {})}
+            />
+            {choice === "all" ? (
+              <div
+                style={{
+                  marginTop: 10,
+                  fontSize: 12,
+                  color: defaultTheme.colors.textSecondary,
+                  fontFamily: "system-ui, sans-serif",
+                }}
+              >
+                {c.label}
+              </div>
+            ) : null}
+          </div>
+        ))}
+      </div>
+      <div style={{ display: "flex", gap: 16, justifyContent: "center", alignItems: "center" }}>
+        <button onClick={() => setKey((k) => k + 1)} style={replayButton}>
+          Replay
+        </button>
+        <label
+          style={{
+            marginTop: 20,
+            fontSize: 13,
+            color: defaultTheme.colors.textSecondary,
+            fontFamily: "system-ui, sans-serif",
+            cursor: "pointer",
+          }}
+        >
+          <input
+            type="checkbox"
+            checked={fast}
+            onChange={(e) => setFast(e.target.checked)}
+            style={{ marginRight: 6 }}
+          />
+          Fast build
+        </label>
+      </div>
+    </div>
+  );
+};
+
+/**
+ * Switch between the original and the two face options, one at a time (or
+ * all three side by side). Switching replays the animation.
+ */
+export const FaceOptions: Story = {
+  args: { theme: defaultTheme },
+  render: () => <FaceSwitcher />,
+};
